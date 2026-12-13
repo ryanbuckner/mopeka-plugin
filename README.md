@@ -220,8 +220,6 @@ if tank.states["daysRemainingStatus"] == "ok":
     indigo.server.log(f"About {tank.states['daysRemaining']} days of propane left")
 ```
 
-To find a device's ID, right-click the device in the Indigo client and choose **Copy ID**. Reading states doesn't need the plugin ID, because Mopeka devices are regular Indigo devices.
-
 State names you can use: `levelPercent`, `poundsRemaining`, `levelMm`, `levelCm`, `levelInches`, `daysRemaining`, `daysRemainingStatus`, `usagePerDay`, `temperature`, `temperatureC`, `battery`, `batteryVoltage`, `readQuality`, `signalStrength`, `rssi`, `broadcastInterval`, `moved`, `positionX`, `positionY`, `syncPressed`, `model`, `lastSeen` and `status`.
 
 ---
