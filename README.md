@@ -17,7 +17,7 @@ This plugin is not endorsed by or affiliated with Mopeka.
  
 ---
 
-### What's New in 2026.1.21
+### What's New in 2026.1.22
 
 First release.
 
