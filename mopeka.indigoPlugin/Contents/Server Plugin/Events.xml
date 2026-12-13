@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<Events>
+    <Event id="sensorOffline">
+        <Name>Sensor Went Offline</Name>
+        <ConfigUI>
+            <Field id="deviceId" type="menu" defaultValue="any">
+                <Label>Tank sensor:</Label>
+                <List class="self" filter="withAny" method="tankDeviceList" dynamicReload="true"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    <Event id="sensorOnline">
+        <Name>Sensor Came Back Online</Name>
+        <ConfigUI>
+            <Field id="deviceId" type="menu" defaultValue="any">
+                <Label>Tank sensor:</Label>
+                <List class="self" filter="withAny" method="tankDeviceList" dynamicReload="true"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    <Event id="tankRefilled">
+        <Name>Tank Refilled or Swapped</Name>
+        <ConfigUI>
+            <Field id="deviceId" type="menu" defaultValue="any">
+                <Label>Tank sensor:</Label>
+                <List class="self" filter="withAny" method="tankDeviceList" dynamicReload="true"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+</Events>

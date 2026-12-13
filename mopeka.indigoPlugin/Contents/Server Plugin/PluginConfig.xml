@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<PluginConfig>
+    <Field id="historyDays" type="textfield" defaultValue="90">
+        <Label>Days of usage history to keep:</Label>
+    </Field>
+    <Field id="historyHelp" type="label" fontSize="small" fontColor="darkgray">
+        <Label>Default 90. Enter 0 to keep all history; each tank sensor uses about 420 KB per year. Days remaining is worked out from all kept history</Label>
+    </Field>
+    <Field id="sep0" type="separator"/>
+    <Field id="logLevel" type="menu" defaultValue="error">
+        <Label>Logging:</Label>
+        <List>
+            <Option value="critical">Critical only</Option>
+            <Option value="error">Errors</Option>
+            <Option value="debug">Debug</Option>
+        </List>
+    </Field>
+    <Field id="logLevelHelp" type="label" fontSize="small" fontColor="darkgray">
+        <Label>Critical only: problems that stop the plugin from working (Bluetooth denied or off, helper build or launch failed). Errors: adds device and processing errors. Debug: everything, including status and warnings such as offline sensors</Label>
+    </Field>
+    <Field id="logAdvertisements" type="checkbox" defaultValue="false"
+           visibleBindingId="logLevel" visibleBindingValue="debug">
+        <Label>Log every broadcast:</Label>
+        <Description>Very verbose; use only while troubleshooting</Description>
+    </Field>
+</PluginConfig>

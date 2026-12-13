@@ -1,0 +1,345 @@
+<?xml version="1.0"?>
+<Devices>
+    <Device type="sensor" subType="kSensorDeviceSubType.Analog, ui=Propane Tank" id="mopekaTank">
+        <Name>Mopeka Tank Sensor</Name>
+        <ConfigUI>
+            <Field id="SupportsSensorValue" type="checkbox" defaultValue="true" hidden="true"/>
+            <Field id="SupportsOnState" type="checkbox" defaultValue="false" hidden="true"/>
+            <Field id="SupportsStatusRequest" type="checkbox" defaultValue="false" hidden="true"/>
+            <Field id="SupportsBatteryLevel" type="checkbox" defaultValue="true" hidden="true"/>
+            <Field id="address" type="textfield" defaultValue="" hidden="true"/>
+
+            <Field id="dataSource" type="menu" defaultValue="bluetooth">
+                <Label>Data source:</Label>
+                <List>
+                    <Option value="bluetooth">Bluetooth (this Mac)</Option>
+                </List>
+            </Field>
+            <Field id="cloudNote" type="label" fontSize="small" fontColor="darkgray">
+                <Label>Mopeka Cloud (Wi-Fi bridge) is planned for a future version</Label>
+            </Field>
+
+            <Field id="sep1" type="separator"/>
+
+            <Field id="sensorId" type="menu" defaultValue="">
+                <Label>Sensor:</Label>
+                <List class="self" method="discoveredSensorList" dynamicReload="true"/>
+            </Field>
+            <Field id="refreshSensors" type="button">
+                <Label/>
+                <Title>Refresh Sensor List</Title>
+                <CallbackMethod>refreshSensorList</CallbackMethod>
+            </Field>
+            <Field id="sensorHelp" type="label" fontSize="small" fontColor="darkgray">
+                <Label>Sensors appear after the plugin hears them broadcast. Set up the sensor before mounting it: if it's missing, press SYNC on the sensor, wait a minute, and refresh</Label>
+            </Field>
+
+            <Field id="sep2" type="separator"/>
+
+            <Field id="region" type="menu" defaultValue="na">
+                <Label>Region:</Label>
+                <List>
+                    <Option value="na">North America</Option>
+                    <Option value="eu">Europe</Option>
+                    <Option value="all">All</Option>
+                </List>
+                <CallbackMethod>refreshSensorList</CallbackMethod>
+            </Field>
+            <Field id="tankPreset" type="menu" defaultValue="20lb_v">
+                <Label>Tank:</Label>
+                <List class="self" method="tankPresetList" dynamicReload="true"/>
+            </Field>
+            <Field id="customHeightMm" type="textfield" defaultValue="300"
+                   visibleBindingId="tankPreset" visibleBindingValue="custom_v,custom_h,custom_r">
+                <Label>Tank height or diameter (mm):</Label>
+            </Field>
+            <Field id="customCapacityLb" type="textfield" defaultValue="20"
+                   visibleBindingId="tankPreset" visibleBindingValue="custom_v,custom_h,custom_r">
+                <Label>Full capacity (lb of propane):</Label>
+            </Field>
+
+            <Field id="sep3" type="separator"/>
+
+            <Field id="displayUnit" type="menu" defaultValue="percent">
+                <Label>Display value:</Label>
+                <List>
+                    <Option value="percent">Percent full</Option>
+                    <Option value="pounds">Pounds remaining</Option>
+                    <Option value="inches">Level (inches)</Option>
+                    <Option value="cm">Level (cm)</Option>
+                    <Option value="mm">Level (mm)</Option>
+                </List>
+            </Field>
+
+            <Field id="temperatureUnit" type="menu" defaultValue="F">
+                <Label>Temperature unit:</Label>
+                <List>
+                    <Option value="F">Fahrenheit</Option>
+                    <Option value="C">Celsius</Option>
+                </List>
+            </Field>
+
+            <Field id="qualityMode" type="menu" defaultValue="lock">
+                <Label>Low quality readings:</Label>
+                <List>
+                    <Option value="lock">Lock to 0% (matches Mopeka app)</Option>
+                    <Option value="hold">Hold last good level</Option>
+                    <Option value="drop">Ignore the broadcast</Option>
+                </List>
+            </Field>
+            <Field id="qualityThreshold" type="menu" defaultValue="1">
+                <Label>Minimum read quality:</Label>
+                <List>
+                    <Option value="0">0 stars (accept everything)</Option>
+                    <Option value="1">1 star</Option>
+                    <Option value="2">2 stars</Option>
+                    <Option value="3">3 stars</Option>
+                </List>
+            </Field>
+
+            <Field id="smoothing" type="checkbox" defaultValue="false">
+                <Label>Smooth temperature lag:</Label>
+                <Description>Averages out daily swings; large jumps such as a tank swap pass through</Description>
+            </Field>
+            <Field id="smoothingMinutes" type="textfield" defaultValue="30"
+                   visibleBindingId="smoothing" visibleBindingValue="true">
+                <Label>Smoothing time constant (minutes):</Label>
+            </Field>
+
+            <Field id="movementSensitivity" type="menu" defaultValue="normal">
+                <Label>Movement detection:</Label>
+                <List>
+                    <Option value="high">High (smallest tilt)</Option>
+                    <Option value="normal">Normal</Option>
+                    <Option value="low">Low (large tilt only)</Option>
+                </List>
+            </Field>
+
+            <Field id="writeInterval" type="textfield" defaultValue="60">
+                <Label>Minimum seconds between updates:</Label>
+            </Field>
+            <Field id="offlineMinutes" type="textfield" defaultValue="30">
+                <Label>Offline after (minutes without a broadcast):</Label>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="levelPercent">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Level (percent)</TriggerLabel>
+                <ControlPageLabel>Level (percent)</ControlPageLabel>
+            </State>
+            <State id="poundsRemaining">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Pounds remaining</TriggerLabel>
+                <ControlPageLabel>Pounds remaining</ControlPageLabel>
+            </State>
+            <State id="levelMm">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Level (mm)</TriggerLabel>
+                <ControlPageLabel>Level (mm)</ControlPageLabel>
+            </State>
+            <State id="levelCm">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Level (cm)</TriggerLabel>
+                <ControlPageLabel>Level (cm)</ControlPageLabel>
+            </State>
+            <State id="levelInches">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Level (inches)</TriggerLabel>
+                <ControlPageLabel>Level (inches)</ControlPageLabel>
+            </State>
+            <State id="temperature">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Temperature</TriggerLabel>
+                <ControlPageLabel>Temperature</ControlPageLabel>
+            </State>
+            <State id="battery">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Battery (percent)</TriggerLabel>
+                <ControlPageLabel>Battery (percent)</ControlPageLabel>
+            </State>
+            <State id="batteryVoltage">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Battery voltage</TriggerLabel>
+                <ControlPageLabel>Battery voltage</ControlPageLabel>
+            </State>
+            <State id="readQuality">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Read quality (0 to 3)</TriggerLabel>
+                <ControlPageLabel>Read quality</ControlPageLabel>
+            </State>
+            <State id="rssi">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Signal strength (RSSI)</TriggerLabel>
+                <ControlPageLabel>RSSI</ControlPageLabel>
+            </State>
+            <State id="signalStrength">
+                <ValueType>
+                    <List>
+                        <Option value="excellent">Excellent</Option>
+                        <Option value="good">Good</Option>
+                        <Option value="fair">Fair</Option>
+                        <Option value="poor">Poor</Option>
+                    </List>
+                </ValueType>
+                <TriggerLabel>Signal strength</TriggerLabel>
+                <TriggerLabelPrefix>Signal strength is</TriggerLabelPrefix>
+                <ControlPageLabel>Signal strength</ControlPageLabel>
+                <ControlPageLabelPrefix>Signal strength is</ControlPageLabelPrefix>
+            </State>
+            <State id="broadcastInterval">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Observed broadcast interval (seconds)</TriggerLabel>
+                <ControlPageLabel>Broadcast interval</ControlPageLabel>
+            </State>
+            <State id="model">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Sensor model</TriggerLabel>
+                <ControlPageLabel>Sensor model</ControlPageLabel>
+            </State>
+            <State id="daysRemaining">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Days remaining (estimate, -1 if unknown)</TriggerLabel>
+                <ControlPageLabel>Days remaining (estimate, -1 if unknown)</ControlPageLabel>
+            </State>
+            <State id="usagePerDay">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Propane used per day (lb)</TriggerLabel>
+                <ControlPageLabel>Propane used per day (lb)</ControlPageLabel>
+            </State>
+            <State id="daysRemainingStatus">
+                <ValueType>
+                    <List>
+                        <Option value="collecting">Collecting data</Option>
+                        <Option value="noRecentUse">No recent use</Option>
+                        <Option value="ok">Estimate available</Option>
+                    </List>
+                </ValueType>
+                <TriggerLabel>Days remaining status</TriggerLabel>
+                <TriggerLabelPrefix>Days remaining status is</TriggerLabelPrefix>
+                <ControlPageLabel>Days remaining status</ControlPageLabel>
+                <ControlPageLabelPrefix>Days remaining status is</ControlPageLabelPrefix>
+            </State>
+            <State id="moved">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Sensor moved or tilted</TriggerLabel>
+                <ControlPageLabel>Sensor moved or tilted</ControlPageLabel>
+            </State>
+            <State id="positionX">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Tilt X (raw)</TriggerLabel>
+                <ControlPageLabel>Tilt X (raw)</ControlPageLabel>
+            </State>
+            <State id="positionY">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Tilt Y (raw)</TriggerLabel>
+                <ControlPageLabel>Tilt Y (raw)</ControlPageLabel>
+            </State>
+            <State id="syncPressed">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>SYNC button pressed</TriggerLabel>
+                <ControlPageLabel>SYNC button pressed</ControlPageLabel>
+            </State>
+            <State id="temperatureC">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Temperature (Celsius)</TriggerLabel>
+                <ControlPageLabel>Temperature (Celsius)</ControlPageLabel>
+            </State>
+            <State id="lastSeen">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last broadcast</TriggerLabel>
+                <ControlPageLabel>Last broadcast</ControlPageLabel>
+            </State>
+            <State id="status">
+                <ValueType>
+                    <List>
+                        <Option value="waiting">Waiting for sensor</Option>
+                        <Option value="ok">OK</Option>
+                        <Option value="lowQuality">Low read quality</Option>
+                        <Option value="locked">Locked to 0% (low quality)</Option>
+                    </List>
+                </ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <TriggerLabelPrefix>Status is</TriggerLabelPrefix>
+                <ControlPageLabel>Status</ControlPageLabel>
+                <ControlPageLabelPrefix>Status is</ControlPageLabelPrefix>
+            </State>
+        </States>
+    </Device>
+    <Device type="sensor" subType="kSensorDeviceSubType.Temperature, ui=Tank Temperature" id="mopekaTemperature">
+        <Name>Mopeka Tank Temperature</Name>
+        <ConfigUI>
+            <Field id="SupportsSensorValue" type="checkbox" defaultValue="true" hidden="true"/>
+            <Field id="SupportsOnState" type="checkbox" defaultValue="false" hidden="true"/>
+            <Field id="SupportsStatusRequest" type="checkbox" defaultValue="false" hidden="true"/>
+            <Field id="tankDevice" type="menu" defaultValue="">
+                <Label>Tank sensor:</Label>
+                <List class="self" method="tankDeviceList" dynamicReload="true"/>
+            </Field>
+            <Field id="temperatureUnit" type="menu" defaultValue="F">
+                <Label>Temperature unit:</Label>
+                <List>
+                    <Option value="F">Fahrenheit</Option>
+                    <Option value="C">Celsius</Option>
+                </List>
+            </Field>
+            <Field id="tempHelp" type="label" fontSize="small" fontColor="darkgray">
+                <Label>Shows the temperature from a Mopeka Tank Sensor as a standard temperature sensor, for example to share with HomeKit or Alexa</Label>
+            </Field>
+        </ConfigUI>
+    </Device>
+    <Device type="sensor" subType="kSensorDeviceSubType.Binary, ui=Bluetooth Scanner" id="mopekaScanner">
+        <Name>Mopeka Bluetooth Scanner</Name>
+        <ConfigUI>
+            <Field id="SupportsOnState" type="checkbox" defaultValue="true" hidden="true"/>
+            <Field id="SupportsSensorValue" type="checkbox" defaultValue="false" hidden="true"/>
+            <Field id="SupportsStatusRequest" type="checkbox" defaultValue="false" hidden="true"/>
+            <Field id="AllowOnStateChange" type="checkbox" defaultValue="false" hidden="true"/>
+            <Field id="scannerHelp" type="label" fontSize="small" fontColor="darkgray">
+                <Label>Shows whether Mopeka Helper is scanning for sensors. The device is on while scanning. You only need one of these</Label>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="scannerStatus">
+                <ValueType>
+                    <List>
+                        <Option value="starting">Starting</Option>
+                        <Option value="building">Building helper</Option>
+                        <Option value="scanning">Scanning</Option>
+                        <Option value="restarting">Restarting helper</Option>
+                        <Option value="notAllowed">Bluetooth not allowed</Option>
+                        <Option value="bluetoothOff">Bluetooth off</Option>
+                        <Option value="unsupported">Bluetooth not supported</Option>
+                        <Option value="buildFailed">Helper build failed</Option>
+                        <Option value="error">Error</Option>
+                        <Option value="stopped">Stopped</Option>
+                    </List>
+                </ValueType>
+                <TriggerLabel>Scanner status</TriggerLabel>
+                <TriggerLabelPrefix>Scanner status is</TriggerLabelPrefix>
+                <ControlPageLabel>Scanner status</ControlPageLabel>
+                <ControlPageLabelPrefix>Scanner status is</ControlPageLabelPrefix>
+            </State>
+            <State id="sensorsHeard">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Sensors heard</TriggerLabel>
+                <ControlPageLabel>Sensors heard</ControlPageLabel>
+            </State>
+            <State id="lastBroadcast">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last broadcast received</TriggerLabel>
+                <ControlPageLabel>Last broadcast received</ControlPageLabel>
+            </State>
+            <State id="restarts">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Helper restarts</TriggerLabel>
+                <ControlPageLabel>Helper restarts</ControlPageLabel>
+            </State>
+            <State id="lastRestart">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last helper restart</TriggerLabel>
+                <ControlPageLabel>Last helper restart</ControlPageLabel>
+            </State>
+        </States>
+    </Device>
+</Devices>

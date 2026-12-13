@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<Actions>
+    <Action id="resetUsageHistory" deviceFilter="self.mopekaTank">
+        <Name>Reset Usage History</Name>
+        <CallbackMethod>resetUsageHistory</CallbackMethod>
+    </Action>
+    <Action id="resetAllUsageHistory">
+        <Name>Reset Usage History for All Sensors</Name>
+        <CallbackMethod>resetAllUsageHistory</CallbackMethod>
+    </Action>
+</Actions>

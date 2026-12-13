@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PluginVersion</key>
+	<string>2026.1.21</string>
+	<key>ServerApiVersion</key>
+	<string>3.4</string>
+	<key>CFBundleDisplayName</key>
+	<string>Mopeka</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.ryanbuckner.indigoplugin.mopeka</string>
+	<key>CFBundleVersion</key>
+	<string>0.1.0</string>
+</dict>
+</plist>

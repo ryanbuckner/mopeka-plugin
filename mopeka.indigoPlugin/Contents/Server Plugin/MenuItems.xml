@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<MenuItems>
+    <MenuItem id="listSensors">
+        <Name>Log Discovered Sensors</Name>
+        <CallbackMethod>menuLogDiscovered</CallbackMethod>
+    </MenuItem>
+    <MenuItem id="bluetoothStatus">
+        <Name>Log Bluetooth Status</Name>
+        <CallbackMethod>menuLogBluetoothStatus</CallbackMethod>
+    </MenuItem>
+    <MenuItem id="restartScanner">
+        <Name>Restart Bluetooth Scanner</Name>
+        <CallbackMethod>menuRestartScanner</CallbackMethod>
+    </MenuItem>
+    <MenuItem id="resetUsageHistory">
+        <Name>Reset Usage History for All Sensors...</Name>
+        <ButtonTitle>Reset All</ButtonTitle>
+        <CallbackMethod>menuResetUsageHistory</CallbackMethod>
+        <ConfigUI>
+            <Field id="resetHelp" type="label">
+                <Label>Clears the readings behind Days remaining for every Mopeka tank sensor and starts collecting again. This can't be undone.</Label>
+            </Field>
+            <Field id="resetHelp2" type="label" fontSize="small" fontColor="darkgray">
+                <Label>To reset from an action group, use the Reset Usage History actions</Label>
+            </Field>
+        </ConfigUI>
+    </MenuItem>
+</MenuItems>

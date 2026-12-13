@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+*.pyc
+mopeka.indigoPlugin/Contents/Packages/
+Claude outputs/
