@@ -203,7 +203,8 @@ To keep an eye on the plugin itself, create a new device and choose **Mopeka** â
 You can read a tank from Indigo Python scripts:
 
 ```python
-tank = indigo.devices["Weber Grill Propane Tank Sensor"]   # your device name
+tank = indigo.devices["Weber Grill Propane Tank Sensor"]   # by device name, or
+tank = indigo.devices[48877670]                            # by device ID (preferred: still works if the device is renamed)
 
 percent = tank.states["levelPercent"]
 pounds  = tank.states["poundsRemaining"]
@@ -218,6 +219,8 @@ elif status == "ok" and percent < 20:
 if tank.states["daysRemainingStatus"] == "ok":
     indigo.server.log(f"About {tank.states['daysRemaining']} days of propane left")
 ```
+
+To find a device's ID, right-click the device in the Indigo client and choose **Copy ID**. Reading states doesn't need the plugin ID, because Mopeka devices are regular Indigo devices.
 
 State names you can use: `levelPercent`, `poundsRemaining`, `levelMm`, `levelCm`, `levelInches`, `daysRemaining`, `daysRemainingStatus`, `usagePerDay`, `temperature`, `temperatureC`, `battery`, `batteryVoltage`, `readQuality`, `signalStrength`, `rssi`, `broadcastInterval`, `moved`, `positionX`, `positionY`, `syncPressed`, `model`, `lastSeen` and `status`.
 
