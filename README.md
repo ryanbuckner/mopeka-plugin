@@ -14,7 +14,7 @@ See how much propane is left in your tank, right in [Indigo](http://www.indigodo
 Everything stays on your home network. The plugin listens to the sensor directly from your Indigo Mac, with no Mopeka account, Wi-Fi bridge or cloud service needed.
 
 This plugin is not endorsed by or affiliated with Mopeka.
-
+ 
 ---
 
 ### What's New in 2026.1.21
