@@ -1,4 +1,4 @@
-<img src="mopeka.indigoPlugin/Contents/Resources/icon.png" width="25%">
+<img src="images/mopeka-plugin.gif" width="50%">
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat)](http://mit-license.org)
 [![Platform](https://img.shields.io/badge/Platform-Indigo-blueviolet)](https://www.indigodomo.com/)
