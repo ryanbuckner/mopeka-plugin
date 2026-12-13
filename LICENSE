@@ -19,16 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-This plugin includes code and data derived from the following projects,
-also under the MIT License:
-
-mopeka-iot-ble (sensor decoding)
-https://github.com/Bluetooth-Devices/mopeka-iot-ble
-Copyright (c) 2022 J. Nick Koston
-
-ha-mopeka (tank presets and horizontal tank formula)
-https://github.com/phurth/ha-mopeka
-Copyright (c) 2026 Pete Hurth

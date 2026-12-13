@@ -1,0 +1,15 @@
+Mopeka Plugin for Indigo Home Automation
+Copyright (c) 2026 ryanbuckner
+
+This plugin includes code and data derived from the following projects,
+both under the MIT License:
+
+mopeka-iot-ble (sensor decoding)
+https://github.com/Bluetooth-Devices/mopeka-iot-ble
+Copyright (c) 2022 J. Nick Koston
+
+ha-mopeka (tank presets and horizontal tank formula)
+https://github.com/phurth/ha-mopeka
+Copyright (c) 2026 Pete Hurth
+
+The MIT License text is in the LICENSE file.
