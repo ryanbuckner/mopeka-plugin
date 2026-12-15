@@ -105,14 +105,6 @@ class HelperBridge:
     def is_alive(self):
         return self._thread is not None and self._thread.is_alive()
 
-    def stop(self, timeout=5.0):
-        """Stop and wait. Prefer request_stop() plus finish() on Indigo's
-        threads, so nothing waits on the background thread."""
-        self.request_stop()
-        if self._thread is not None:
-            self._thread.join(timeout)
-        self.finish()
-
     def request_stop(self):
         """Tell the scanner to stop without waiting for its thread."""
         self._stop_event.set()

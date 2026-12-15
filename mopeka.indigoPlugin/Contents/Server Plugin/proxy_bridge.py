@@ -97,14 +97,6 @@ class ProxyBridge:
         self._thread = threading.Thread(target=self._run, name=f"MopekaProxy-{self.dev_id}", daemon=True)
         self._thread.start()
 
-    def stop(self, timeout=5.0):
-        """Stop and wait. Prefer request_stop() plus finish() on Indigo's
-        threads, so nothing waits on the background thread."""
-        self.request_stop()
-        if self._thread is not None:
-            self._thread.join(timeout)
-        self.finish()
-
     def request_stop(self):
         """Tell the connection to close without waiting for its thread."""
         self._stop.set()

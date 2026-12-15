@@ -17,7 +17,15 @@ This plugin is not endorsed by or affiliated with Mopeka.
  
 ---
 
-### What's New in 2026.1.37
+### What's New in 2026.1.39
+
+- **Plugins → Mopeka → About Mopeka** opens this page. This also lets the plugin be listed in the Indigo Plugin Store.
+
+#### 2026.1.38
+
+- Code cleanup. No changes to how the plugin works.
+
+#### 2026.1.37
 
 - **Tank Temperature** and **Bluetooth Scanner** devices are now listed as future features and are hidden from the New Device dialog. Existing devices of these types keep working.
 

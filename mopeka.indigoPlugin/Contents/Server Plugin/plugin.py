@@ -827,15 +827,8 @@ class Plugin(indigo.PluginBase):
             parts.append(f"{self._receiver_name(receiver)} {rssi}")
         return ", ".join(parts)
 
-    @staticmethod
-    def _best_rssi(info, now):
-        values = [rec["rssi"] for rec in info["receivers"].values()
-                  if rec["rssi"] is not None and now - rec["time"] < RECEIVER_FRESH_SECONDS]
-        return max(values) if values else -999
-
     def discoveredSensorList(self, filter="", valuesDict=None, typeId="", targetId=0):
-        """Sensors for the tank device's Sensor menu. With Auto, every sensor any
-        receiver hears; with a specific receiver, only what that receiver hears."""
+        """Sensors for the tank device's Sensor menu: what the chosen receiver hears."""
         values = valuesDict or {}
         receiver = values.get("receiver") or MAC_RECEIVER
         if receiver in (NONE_ID, OLD_AUTO_RECEIVER):
