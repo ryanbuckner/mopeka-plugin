@@ -1,5 +1,13 @@
 <?xml version="1.0"?>
 <PluginConfig>
+    <Field id="listenWithMac" type="checkbox" defaultValue="true">
+        <Label>Listen with Indigo Server:</Label>
+        <Description>Use the Indigo Server's Bluetooth to hear sensors</Description>
+    </Field>
+    <Field id="listenHelp" type="label" fontSize="small" fontColor="darkgray">
+        <Label>Turn off to use only Bluetooth proxies. Mopeka Helper then doesn't run and macOS doesn't ask for Bluetooth permission. The plugin never changes the Indigo Server's Bluetooth settings</Label>
+    </Field>
+    <Field id="sepListen" type="separator"/>
     <Field id="historyDays" type="textfield" defaultValue="90">
         <Label>Days of usage history to keep:</Label>
     </Field>
@@ -16,7 +24,7 @@
         </List>
     </Field>
     <Field id="logLevelHelp" type="label" fontSize="small" fontColor="darkgray">
-        <Label>Critical only: problems that stop the plugin from working (Bluetooth denied or off, helper build or launch failed). Errors: adds device and processing errors. Debug: everything, including status and warnings such as offline sensors</Label>
+        <Label>Critical only: problems that stop the plugin from working (Bluetooth denied or off, helper build or launch failed, proxy key wrong). Errors: adds device and processing errors. Debug: everything, including status and warnings such as offline sensors</Label>
     </Field>
     <Field id="logAdvertisements" type="checkbox" defaultValue="false"
            visibleBindingId="logLevel" visibleBindingValue="debug">

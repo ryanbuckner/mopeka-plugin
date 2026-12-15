@@ -9,7 +9,7 @@
         <CallbackMethod>menuLogBluetoothStatus</CallbackMethod>
     </MenuItem>
     <MenuItem id="restartScanner">
-        <Name>Restart Bluetooth Scanner</Name>
+        <Name>Restart Bluetooth Scanner and Proxies</Name>
         <CallbackMethod>menuRestartScanner</CallbackMethod>
     </MenuItem>
     <MenuItem id="resetUsageHistory">

@@ -112,6 +112,49 @@ def decode(manufacturer_data):
     }
 
 
+MOPEKA_COMPANY_ID = 0x0059
+_SUFFIX_CHARS = set("0123456789ABCDEF")
+
+
+def manufacturer_data_from_ad(ad, company_id=MOPEKA_COMPANY_ID):
+    """Return the manufacturer data for company_id from raw advertising data.
+
+    ad is the raw advertisement payload (a sequence of length, type, data
+    structures), as an ESPHome Bluetooth proxy sends it. The returned bytes
+    follow the 2-byte company ID, like the Mac helper sends. None if absent.
+    """
+    if not ad:
+        return None
+    data = bytes(ad)
+    i = 0
+    while i < len(data):
+        length = data[i]
+        if length == 0:
+            break
+        end = i + 1 + length
+        if end > len(data):
+            break
+        if data[i + 1] == 0xFF and length >= 3:
+            cid = data[i + 2] | (data[i + 3] << 8)
+            if cid == company_id:
+                return data[i + 4:end]
+        i = end
+    return None
+
+
+def is_sensor_id(value):
+    """True for a broadcast ID like 96:90:50 (the last 3 bytes of the sensor MAC)."""
+    if not isinstance(value, str) or len(value) != 8:
+        return False
+    parts = value.split(":")
+    return len(parts) == 3 and all(len(p) == 2 and set(p.upper()) <= _SUFFIX_CHARS for p in parts)
+
+
+def mac_suffix(address):
+    """Broadcast ID (last 3 bytes, like 96:90:50) from a 48-bit MAC address int."""
+    return ":".join(f"{(int(address) >> shift) & 0xFF:02X}" for shift in (16, 8, 0))
+
+
 def tank_geometry(preset_id, custom_height_mm=0.0, custom_capacity_lb=0.0):
     """Return (shape, height_mm, capacity_lb) for a preset."""
     name, region, shape, height, capacity = TANK_PRESETS.get(preset_id, TANK_PRESETS["20lb_v"])

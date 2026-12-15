@@ -27,4 +27,22 @@
             </Field>
         </ConfigUI>
     </Event>
+    <Event id="proxyDisconnected">
+        <Name>Bluetooth Proxy Disconnected</Name>
+        <ConfigUI>
+            <Field id="deviceId" type="menu" defaultValue="any">
+                <Label>Proxy:</Label>
+                <List class="self" filter="withAny" method="proxyDeviceList" dynamicReload="true"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    <Event id="proxyConnected">
+        <Name>Bluetooth Proxy Reconnected</Name>
+        <ConfigUI>
+            <Field id="deviceId" type="menu" defaultValue="any">
+                <Label>Proxy:</Label>
+                <List class="self" filter="withAny" method="proxyDeviceList" dynamicReload="true"/>
+            </Field>
+        </ConfigUI>
+    </Event>
 </Events>

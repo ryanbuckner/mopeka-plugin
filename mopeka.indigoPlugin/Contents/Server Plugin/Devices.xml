@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Devices>
-    <Device type="sensor" subType="kSensorDeviceSubType.Analog, ui=Propane Tank" id="mopekaTank">
-        <Name>Mopeka Tank Sensor</Name>
+    <Device type="sensor" id="mopekaTank">
+        <Name>Tank Sensor</Name>
         <ConfigUI>
             <Field id="SupportsSensorValue" type="checkbox" defaultValue="true" hidden="true"/>
             <Field id="SupportsOnState" type="checkbox" defaultValue="false" hidden="true"/>
@@ -10,16 +10,25 @@
             <Field id="address" type="textfield" defaultValue="" hidden="true"/>
 
             <Field id="dataSource" type="menu" defaultValue="bluetooth">
-                <Label>Data source:</Label>
+                <Label>Get readings from:</Label>
                 <List>
-                    <Option value="bluetooth">Bluetooth (this Mac)</Option>
+                    <Option value="bluetooth">Bluetooth</Option>
                 </List>
             </Field>
             <Field id="cloudNote" type="label" fontSize="small" fontColor="darkgray">
-                <Label>Mopeka Cloud (Wi-Fi bridge) is planned for a future version</Label>
+                <Label>Mopeka Cloud is planned for a future version</Label>
             </Field>
 
             <Field id="sep1" type="separator"/>
+
+            <Field id="receiver" type="menu" defaultValue="mac">
+                <Label>Receiver:</Label>
+                <List class="self" method="receiverList" dynamicReload="true"/>
+                <CallbackMethod>refreshSensorList</CallbackMethod>
+            </Field>
+            <Field id="receiverHelp" type="label" fontSize="small" fontColor="darkgray">
+                <Label>Where the plugin listens for this sensor: the Indigo Server's Bluetooth, or a Bluetooth proxy near the tank. The sensor list below shows what the chosen receiver hears</Label>
+            </Field>
 
             <Field id="sensorId" type="menu" defaultValue="">
                 <Label>Sensor:</Label>
@@ -245,6 +254,11 @@
                 <TriggerLabel>Temperature (Celsius)</TriggerLabel>
                 <ControlPageLabel>Temperature (Celsius)</ControlPageLabel>
             </State>
+            <State id="receivedBy">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Received by</TriggerLabel>
+                <ControlPageLabel>Received by</ControlPageLabel>
+            </State>
             <State id="lastSeen">
                 <ValueType>String</ValueType>
                 <TriggerLabel>Last broadcast</TriggerLabel>
@@ -266,8 +280,8 @@
             </State>
         </States>
     </Device>
-    <Device type="sensor" subType="kSensorDeviceSubType.Temperature, ui=Tank Temperature" id="mopekaTemperature">
-        <Name>Mopeka Tank Temperature</Name>
+    <Device type="sensor" subType="kSensorDeviceSubType.Temperature" id="mopekaTemperature" allowUserCreation="false">
+        <Name>Tank Temperature</Name>
         <ConfigUI>
             <Field id="SupportsSensorValue" type="checkbox" defaultValue="true" hidden="true"/>
             <Field id="SupportsOnState" type="checkbox" defaultValue="false" hidden="true"/>
@@ -288,15 +302,15 @@
             </Field>
         </ConfigUI>
     </Device>
-    <Device type="sensor" subType="kSensorDeviceSubType.Binary, ui=Bluetooth Scanner" id="mopekaScanner">
-        <Name>Mopeka Bluetooth Scanner</Name>
+    <Device type="sensor" id="mopekaScanner" allowUserCreation="false">
+        <Name>Bluetooth Scanner</Name>
         <ConfigUI>
             <Field id="SupportsOnState" type="checkbox" defaultValue="true" hidden="true"/>
             <Field id="SupportsSensorValue" type="checkbox" defaultValue="false" hidden="true"/>
             <Field id="SupportsStatusRequest" type="checkbox" defaultValue="false" hidden="true"/>
             <Field id="AllowOnStateChange" type="checkbox" defaultValue="false" hidden="true"/>
             <Field id="scannerHelp" type="label" fontSize="small" fontColor="darkgray">
-                <Label>Shows whether Mopeka Helper is scanning for sensors. The device is on while scanning. You only need one of these</Label>
+                <Label>Shows whether Mopeka Helper is scanning for sensors on the Indigo Server. The device is on while scanning. You only need one of these. Bluetooth proxies have their own device type</Label>
             </Field>
         </ConfigUI>
         <States>
@@ -313,6 +327,7 @@
                         <Option value="buildFailed">Helper build failed</Option>
                         <Option value="error">Error</Option>
                         <Option value="stopped">Stopped</Option>
+                        <Option value="disabled">Off (Listen with Indigo Server is off)</Option>
                     </List>
                 </ValueType>
                 <TriggerLabel>Scanner status</TriggerLabel>
@@ -339,6 +354,137 @@
                 <ValueType>String</ValueType>
                 <TriggerLabel>Last helper restart</TriggerLabel>
                 <ControlPageLabel>Last helper restart</ControlPageLabel>
+            </State>
+        </States>
+    </Device>
+    <Device type="sensor" id="mopekaProxy">
+        <Name>Bluetooth Proxy</Name>
+        <ConfigUI>
+            <Field id="SupportsSensorValue" type="checkbox" defaultValue="true" hidden="true"/>
+            <Field id="SupportsOnState" type="checkbox" defaultValue="false" hidden="true"/>
+            <Field id="SupportsStatusRequest" type="checkbox" defaultValue="false" hidden="true"/>
+            <Field id="address" type="textfield" defaultValue="" hidden="true"/>
+
+            <Field id="host" type="textfield" defaultValue="">
+                <Label>Proxy address:</Label>
+            </Field>
+            <Field id="hostHelp" type="label" fontSize="small" fontColor="darkgray">
+                <Label>The ESPHome Bluetooth proxy's IP address or .local name, for example 192.168.1.50 or esp32-bluetooth-proxy-a1b2c3.local</Label>
+            </Field>
+            <Field id="port" type="textfield" defaultValue="6053">
+                <Label>Port:</Label>
+            </Field>
+            <Field id="encryptionKey" type="textfield" defaultValue="">
+                <Label>Encryption key:</Label>
+            </Field>
+            <Field id="keyHelp" type="label" fontSize="small" fontColor="darkgray">
+                <Label>From the api: section of the proxy in ESPHome Device Builder. Leave blank if the proxy has no key (firmware installed from the ESPHome website has none)</Label>
+            </Field>
+
+            <Field id="sepStatus" type="separator"/>
+            <Field id="statusTitle" type="label">
+                <Label>Status</Label>
+            </Field>
+            <Field id="statusText" type="textfield" defaultValue="" readonly="YES">
+                <Label>Connection to Indigo Server:</Label>
+            </Field>
+            <Field id="wifiText" type="textfield" defaultValue="" readonly="YES">
+                <Label>Proxy Wi-Fi signal:</Label>
+            </Field>
+            <Field id="tanksList" type="list" rows="4">
+                <Label>Tanks using this proxy:</Label>
+                <List class="self" method="proxyTankList" dynamicReload="true"/>
+            </Field>
+            <Field id="checkSignal" type="button">
+                <Label/>
+                <Title>Refresh</Title>
+                <CallbackMethod>checkSignal</CallbackMethod>
+            </Field>
+            <Field id="statusHelp" type="label" fontSize="small" fontColor="darkgray">
+                <Label>How well the proxy hears each sensor is shown on that sensor's tank device (Signal strength). Check it there when choosing where to put the proxy</Label>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="connectionStatus">
+                <ValueType>
+                    <List>
+                        <Option value="connecting">Connecting</Option>
+                        <Option value="connected">Connected</Option>
+                        <Option value="noAdverts">Connected, no broadcasts</Option>
+                        <Option value="disconnected">Disconnected</Option>
+                        <Option value="badKey">Wrong encryption key</Option>
+                        <Option value="keyRequired">Encryption key needed</Option>
+                        <Option value="noEncryption">Proxy has no encryption key</Option>
+                        <Option value="notProxy">Not a Bluetooth proxy</Option>
+                        <Option value="authFailed">Connection refused</Option>
+                        <Option value="stopped">Stopped</Option>
+                        <Option value="error">Error</Option>
+                    </List>
+                </ValueType>
+                <TriggerLabel>Connection status</TriggerLabel>
+                <TriggerLabelPrefix>Connection status is</TriggerLabelPrefix>
+                <ControlPageLabel>Connection status</ControlPageLabel>
+                <ControlPageLabelPrefix>Connection status is</ControlPageLabelPrefix>
+            </State>
+            <State id="tanksUsingProxy">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Tanks using this proxy</TriggerLabel>
+                <ControlPageLabel>Tanks using this proxy</ControlPageLabel>
+            </State>
+            <State id="wifiRssi">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Proxy Wi-Fi RSSI (-127 if not reported)</TriggerLabel>
+                <ControlPageLabel>Proxy Wi-Fi RSSI</ControlPageLabel>
+            </State>
+            <State id="wifiSignal">
+                <ValueType>
+                    <List>
+                        <Option value="excellent">Excellent</Option>
+                        <Option value="good">Good</Option>
+                        <Option value="fair">Fair</Option>
+                        <Option value="poor">Poor</Option>
+                        <Option value="none">Not reported</Option>
+                    </List>
+                </ValueType>
+                <TriggerLabel>Proxy Wi-Fi signal strength</TriggerLabel>
+                <TriggerLabelPrefix>Proxy Wi-Fi signal strength is</TriggerLabelPrefix>
+                <ControlPageLabel>Proxy Wi-Fi signal strength</ControlPageLabel>
+                <ControlPageLabelPrefix>Proxy Wi-Fi signal strength is</ControlPageLabelPrefix>
+            </State>
+            <State id="sensorsHeard">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Mopeka sensors heard</TriggerLabel>
+                <ControlPageLabel>Mopeka sensors heard</ControlPageLabel>
+            </State>
+            <State id="lastBroadcast">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Mopeka broadcast</TriggerLabel>
+                <ControlPageLabel>Last Mopeka broadcast</ControlPageLabel>
+            </State>
+            <State id="proxyName">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Proxy name</TriggerLabel>
+                <ControlPageLabel>Proxy name</ControlPageLabel>
+            </State>
+            <State id="esphomeVersion">
+                <ValueType>String</ValueType>
+                <TriggerLabel>ESPHome version</TriggerLabel>
+                <ControlPageLabel>ESPHome version</ControlPageLabel>
+            </State>
+            <State id="proxyMac">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Proxy MAC address</TriggerLabel>
+                <ControlPageLabel>Proxy MAC address</ControlPageLabel>
+            </State>
+            <State id="lastConnected">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last connected</TriggerLabel>
+                <ControlPageLabel>Last connected</ControlPageLabel>
+            </State>
+            <State id="reconnects">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Reconnects</TriggerLabel>
+                <ControlPageLabel>Reconnects</ControlPageLabel>
             </State>
         </States>
     </Device>

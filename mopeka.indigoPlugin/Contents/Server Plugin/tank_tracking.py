@@ -28,6 +28,7 @@ class UsageTracker:
     MIN_SPAN_DAYS = 2           # total time covered by segments, refills excluded
     MIN_SAMPLES = 12
     REFILL_JUMP = 10.0          # percent
+    REFILL_LOOKBACK = 4         # samples compared when checking for a refill
     NO_USE_PER_DAY = 0.25       # percent per day; below this counts as not in use
 
     def __init__(self, path=None, keep_days=0):
@@ -91,7 +92,12 @@ class UsageTracker:
         segment = self.segment
         if self.samples:
             last_t, last_p, _seg = self.samples[-1]
-            if percent - last_p > self.REFILL_JUMP:
+            # Compare against the highest of the last few readings in this
+            # segment, so one bad low reading followed by a normal one isn't
+            # mistaken for a refill
+            recent = [s[1] for s in self.samples[-self.REFILL_LOOKBACK:] if s[2] == segment]
+            reference = max(recent) if recent else last_p
+            if percent - reference > self.REFILL_JUMP:
                 segment += 1
                 self.refilled = True
             elif when - last_t < self.SAMPLE_SECONDS:

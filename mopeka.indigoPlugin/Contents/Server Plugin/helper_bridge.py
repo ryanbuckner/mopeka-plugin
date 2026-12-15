@@ -6,7 +6,7 @@ Bluetooth usage description. The helper is a small Swift app with its own
 usage description, launched with /usr/bin/open so macOS treats it as its own
 app. It sends broadcasts here as JSON over UDP on 127.0.0.1.
 
-The helper is compiled on this Mac from helper/MopekaHelper.swift with the
+The helper is compiled on the Indigo Server from helper/MopekaHelper.swift with the
 Xcode Command Line Tools, ad-hoc signed, and kept in the plugin's data folder.
 It is rebuilt only when its source changes, so the macOS Bluetooth permission
 survives plugin updates that don't touch the helper.
@@ -36,9 +36,9 @@ RELAUNCH_BACKOFF = (30, 60, 120, 300)
 STATE_MESSAGES = {
     "unauthorized": ("Mopeka Helper is not allowed to use Bluetooth. Turn it on in "
                      "System Settings > Privacy & Security > Bluetooth, then use "
-                     "Plugins > Mopeka > Restart Bluetooth Scanner"),
-    "poweredOff": "Bluetooth is turned off on this Mac",
-    "unsupported": "This Mac does not support Bluetooth LE",
+                     "Plugins > Mopeka > Restart Bluetooth Scanner and Proxies"),
+    "poweredOff": "Bluetooth is turned off on the Indigo Server",
+    "unsupported": "The Indigo Server does not support Bluetooth LE",
 }
 
 
@@ -106,10 +106,27 @@ class HelperBridge:
         return self._thread is not None and self._thread.is_alive()
 
     def stop(self, timeout=5.0):
-        self._stop_event.set()
-        self._kill_helper()
+        """Stop and wait. Prefer request_stop() plus finish() on Indigo's
+        threads, so nothing waits on the background thread."""
+        self.request_stop()
         if self._thread is not None:
             self._thread.join(timeout)
+        self.finish()
+
+    def request_stop(self):
+        """Tell the scanner to stop without waiting for its thread."""
+        self._stop_event.set()
+        self._kill_helper()
+
+    def finish(self):
+        """Final cleanup, once the thread has ended (or been given up on)."""
+        if self._last_launch > 0:
+            # A helper launched in the last moment hasn't reported its process
+            # ID yet, so _kill_helper can't reach it
+            self._kill_stale_helpers()
+        self._close_socket()
+
+    def _close_socket(self):
         if self._sock is not None:
             try:
                 self._sock.close()
@@ -151,15 +168,29 @@ class HelperBridge:
                 self.status = "helper build failed"
                 self.logger.critical("Mopeka Helper could not be built; Bluetooth scanning is not running")
                 return
+            # The build can take a minute; don't launch if the scanner was
+            # stopped meanwhile (for example Listen with Indigo Server turned off)
+            if self._stop_event.is_set():
+                self.status = "stopped"
+                return
             self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1 << 20)
             self._sock.bind(("127.0.0.1", 0))
             self._sock.settimeout(1.0)
             self._port = self._sock.getsockname()[1]
             self._kill_stale_helpers()
+            if self._stop_event.is_set():
+                self._close_socket()
+                self.status = "stopped"
+                return
             self._launch()
             self._ready = True
             self._receive_loop()
+            if self._stop_event.is_set():
+                # stop() may have run while the helper was starting up
+                self._kill_helper()
+                self._kill_stale_helpers()
+                self._close_socket()
         except Exception:
             self.status = "error"
             self.logger.critical("Mopeka Helper bridge stopped with an error; Bluetooth scanning is not running")
@@ -261,7 +292,7 @@ class HelperBridge:
         compile_cmd = ["/usr/bin/xcrun", "swiftc", "-O", "-swift-version", "5",
                        "-o", self.exe_path, self.source_path]
         if not self._run_tool(compile_cmd, "Compiling Mopeka Helper", timeout=600):
-            self.logger.error("Install the Xcode Command Line Tools on this Mac "
+            self.logger.error("Install the Xcode Command Line Tools on the Indigo Server "
                               "(xcode-select --install), then reload the plugin")
             return False
         sign_cmd = ["/usr/bin/codesign", "--force", "--sign", "-",
